@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Consultar asistencias | EventoITCH</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/eventoitch.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/encabezado :: menu}"></div>
+
+<main class="container page-shell">
+
+    <div class="mb-4">
+        <h1 class="h2 page-title mb-1">Consultar asistencias de alumnos</h1>
+        <p class="page-subtitle mb-0">
+            Busca estudiantes y consulta su historial de asistencia a los eventos.
+        </p>
+    </div>
+
+    <section class="card panel-card">
+        <div class="card-body">
+
+            <form th:action="@{/asistencia/alumnos}"
+                  method="get"
+                  class="row g-2 align-items-end mb-4">
+
+                <div class="col-md-9">
+                    <label for="buscar" class="form-label">
+                        Nombre o número de control
+                    </label>
+
+                    <input type="text"
+                           id="buscar"
+                           name="buscar"
+                           class="form-control"
+                           placeholder="Escribe el nombre o número de control"
+                           th:value="${busqueda}">
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        Buscar
+                    </button>
+
+                    <a th:href="@{/asistencia/alumnos}"
+                       class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+                </div>
+
+            </form>
+
+            <div th:if="${#lists.isEmpty(listaAlumnos)}"
+                 class="empty-state">
+                No se encontraron estudiantes con ese criterio.
+            </div>
+
+            <div class="table-responsive"
+                 th:unless="${#lists.isEmpty(listaAlumnos)}">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Número de control</th>
+                            <th>Correo electrónico</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="alumno : ${listaAlumnos}">
+
+                            <td class="fw-semibold"
+                                th:text="${alumno.nombre + ' ' + alumno.apellidos}">
+                            </td>
+
+                            <td th:text="${alumno.numeroControlRFC}"></td>
+
+                            <td th:text="${alumno.email}"></td>
+
+                            <td class="text-end">
+                                <a th:href="@{/asistencia/alumnos/{id}(id=${alumno.idUsuario})}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    Ver asistencias
+                                </a>
+                            </td>
+
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/encabezado :: piepagina}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

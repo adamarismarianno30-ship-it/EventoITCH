@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Eventos | EventoITCH</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/eventoitch.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/encabezado :: menu}"></div>
+
+<main class="container page-shell">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 page-title mb-1">Eventos</h1>
+            <p class="page-subtitle mb-0">
+                Registro y administración de actividades institucionales.
+            </p>
+        </div>
+
+        <a th:if="${esOrganizador}"
+           th:href="@{/evento/creareventos}"
+           class="btn btn-primary">
+            + Crear evento
+        </a>
+    </div>
+
+    <div th:if="${msg != null}" class="alert alert-success" th:text="${msg}"></div>
+    <div th:if="${error != null}" class="alert alert-danger" th:text="${error}"></div>
+
+    <section class="card panel-card">
+        <div class="card-body">
+
+            <form th:if="${consultaPublica == null or !consultaPublica}"
+                  th:action="@{/evento/listarevento}"
+                  method="get"
+                  class="row g-2 align-items-end mb-3">
+
+                <div class="col-md-8 col-lg-9">
+                    <label for="buscador" class="form-label">
+                        Buscar por ID, título o lugar
+                    </label>
+                    <input id="buscador"
+                           name="buscador"
+                           type="text"
+                           class="form-control"
+                           placeholder="ID, nombre del evento o espacio"
+                           th:value="${buscador}">
+                </div>
+
+                <div class="col-md-4 col-lg-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        Buscar
+                    </button>
+                    <a th:href="@{/evento/listarevento}"
+                       class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+                </div>
+            </form>
+
+            <div th:if="${#lists.isEmpty(listaEvento)}" class="empty-state">
+                No se encontraron eventos con ese criterio.
+            </div>
+
+            <div class="table-responsive"
+                 th:if="${!#lists.isEmpty(listaEvento)}">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Categoría</th>
+                            <th>Espacio</th>
+							<th>Programación</th>
+                            <th>Organizador</th>
+                            <th>Cupo</th>
+                            <th>Estado</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="tmpEvento : ${listaEvento}">
+
+                            <td th:text="${tmpEvento.idEvento}"></td>
+
+                            <td class="fw-semibold"
+                                th:text="${tmpEvento.titulo}"></td>
+
+                            <td th:text="${tmpEvento.categoria != null ? tmpEvento.categoria.nombre : 'Sin categoría'}"></td>
+
+                            <td th:text="${tmpEvento.espacio != null ? tmpEvento.espacio.nombre : 'Sin espacio'}"></td>
+
+<td>
+    <div th:if="${agendasPorEvento[tmpEvento.idEvento] != null}">
+        <div th:each="tmpAgenda : ${agendasPorEvento[tmpEvento.idEvento]}"
+             class="mb-2">
+
+            <div>
+                <strong>Fecha:</strong>
+                <span th:text="${tmpAgenda.fechaInicio}"></span>
+                <span th:if="${tmpAgenda.fechaFin != null
+                    and tmpAgenda.fechaFin != tmpAgenda.fechaInicio}"
+                      th:text="' al ' + ${tmpAgenda.fechaFin}"></span>
+            </div>
+
+            <div>
+                <strong>Horario:</strong>
+                <span th:text="${tmpAgenda.horaInicio}"></span>
+                -
+                <span th:text="${tmpAgenda.horaFin}"></span>
+            </div>
+
+            <div th:if="${esOrganizador}">
+                <small th:text="${tmpAgenda.estadoDisponibilidad}"></small>
+            </div>
+        </div>
+    </div>
+
+    <span th:if="${agendasPorEvento[tmpEvento.idEvento] == null}"
+          class="text-muted">
+        Sin programación
+    </span>
+</td>
+
+<td th:text="${tmpEvento.organizador}"></td>
+                            <td th:text="${tmpEvento.cupoMaximo}"></td>
+
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${tmpEvento.estado.name() == 'PROGRAMADO'} ? ' text-bg-primary' :
+                                      (${tmpEvento.estado.name() == 'EN_RIESGO'} ? ' text-bg-warning' :
+                                      (${tmpEvento.estado.name() == 'MANTENIDO'} ? ' text-bg-success' :
+                                      (${tmpEvento.estado.name() == 'REPROGRAMADO'} ? ' text-bg-info' :
+                                      (${tmpEvento.estado.name() == 'CAMBIO_UBICACION'} ? ' text-bg-secondary' :
+                                      (${tmpEvento.estado.name() == 'CANCELADO'} ? ' text-bg-danger' :
+                                      (${tmpEvento.estado.name() == 'FINALIZADO'} ? ' text-bg-dark' : ' text-bg-light'))))))"
+                                      th:text="${tmpEvento.estado}">
+                                </span>
+                            </td>
+
+                            <td class="text-end text-nowrap">
+
+                                <a th:href="@{/evento/detalle/{id}(id=${tmpEvento.idEvento})}"
+                                   class="btn btn-info btn-sm">
+                                    Ver detalle
+                                </a>
+
+                                <!-- Solicitud de participación para docentes -->
+                                <form th:if="${esDocente and eventosConAgendaDisponible.contains(tmpEvento.idEvento)}"
+                                      th:action="@{/participacion/solicitar}"
+                                      method="post"
+                                      class="d-inline">
+
+                                    <input type="hidden"
+                                           name="idEvento"
+                                           th:value="${tmpEvento.idEvento}">
+
+                                    <button type="submit"
+                                            class="btn btn-outline-primary btn-sm">
+                                        Solicitar participación
+                                    </button>
+                                </form>
+
+                                <!-- Inscripción directa para estudiantes -->
+                                <a th:if="${esEstudiante and eventosConAgendaDisponible.contains(tmpEvento.idEvento)}"
+                                   th:href="@{/inscripciones/nuevo(idEvento=${tmpEvento.idEvento})}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    Inscribirme
+                                </a>
+
+                                <!-- Invitado también puede solicitar participación como docente -->
+                                <form th:if="${esInvitado and eventosConAgendaDisponible.contains(tmpEvento.idEvento)}"
+                                      th:action="@{/participacion/solicitar}"
+                                      method="post" class="d-inline">
+                                    <input type="hidden" name="idEvento" th:value="${tmpEvento.idEvento}">
+                                   <button type="submit" class="btn btn-outline-primary btn-sm">
+                                        Solicitar participación
+                                    </button>
+                                </form>
+
+                                
+
+                                <!-- Acciones del organizador -->
+                                <a th:if="${esOrganizador}"
+                                   th:href="@{/evento/editar/{id}(id=${tmpEvento.idEvento})}"
+                                   class="btn btn-warning btn-sm">
+                                    Editar
+                                </a>
+
+                                <form th:if="${esOrganizador}"
+                                      th:action="@{/constancias/generar}"
+                                      method="post"
+                                      class="d-inline">
+
+                                    <input type="hidden"
+                                           name="idEvento"
+                                           th:value="${tmpEvento.idEvento}">
+
+                                    <button type="submit"
+                                            class="btn btn-outline-success btn-sm">
+                                        Generar constancias
+                                    </button>
+                                </form>
+
+                                <a th:if="${esOrganizador}"
+                                   th:href="@{/evento/eliminar/{id}(id=${tmpEvento.idEvento})}"
+                                   class="btn btn-outline-danger btn-sm"
+                                   onclick="return confirm('El evento se marcará como inactivo. ¿Deseas continuar?');">
+                                    Eliminar
+                                </a>
+
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/encabezado :: piepagina}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

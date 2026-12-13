@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${tituloEscaner} + ' | EventoITCH'">Escanear QR | EventoITCH</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/eventoitch.css}">
+    <style>
+        #lectorQr { width: 100%; max-width: 520px; margin: 0 auto; }
+        #lectorQr video { border-radius: 12px; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/encabezado :: menu}"></div>
+<main class="container page-shell" style="max-width: 760px;">
+    <section class="card panel-card">
+        <div class="card-body p-4 text-center">
+            <h1 class="h2 page-title mb-2" th:text="${tituloEscaner}">Escanear QR</h1>
+            <p class="page-subtitle mb-4" th:text="${descripcionEscaner}"></p>
+
+            <div id="lectorQr" class="mb-3"></div>
+            <div id="estadoEscaner" class="alert alert-info" role="status">
+                Presiona el botón para activar la cámara.
+            </div>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <button type="button" id="iniciarCamara" class="btn btn-primary">Abrir cámara</button>
+                <button type="button" id="detenerCamara" class="btn btn-outline-secondary" disabled>Detener cámara</button>
+                <a th:href="${urlVolver}" class="btn btn-outline-secondary">Volver</a>
+            </div>
+
+            <form id="formularioCodigo" th:action="@{${accionEscaneo}}" method="post" class="d-none">
+                <input type="hidden" name="codigo" id="codigoLeido">
+            </form>
+            <p class="form-text mt-4 mb-0">
+                Mantén el código dentro del recuadro. La asistencia se registra con la cuenta que inició sesión.
+                Para usar la cámara desde un teléfono, abre EventoITCH mediante HTTPS; en pruebas locales funciona con localhost.
+            </p>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/encabezado :: piepagina}"></div>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    const botonIniciar = document.getElementById('iniciarCamara');
+    const botonDetener = document.getElementById('detenerCamara');
+    const estado = document.getElementById('estadoEscaner');
+    const formulario = document.getElementById('formularioCodigo');
+    const codigoLeido = document.getElementById('codigoLeido');
+    let lector = null;
+    let camaraActiva = false;
+
+    function extraerCodigo(contenido) {
+        try {
+            const url = new URL(contenido);
+            return url.searchParams.get('codigo') || contenido;
+        } catch (e) {
+            return contenido;
+        }
+    }
+
+    async function detenerCamara() {
+        if (lector && camaraActiva) {
+            try {
+                await lector.stop();
+                await lector.clear();
+            } catch (e) {
+                // La cámara puede haberse detenido al enviar el formulario.
+            }
+        }
+        camaraActiva = false;
+        botonIniciar.disabled = false;
+        botonDetener.disabled = true;
+    }
+
+    botonIniciar.addEventListener('click', async () => {
+        if (typeof Html5Qrcode === 'undefined') {
+            estado.className = 'alert alert-danger';
+            estado.textContent = 'No se pudo cargar el lector QR. Revisa tu conexión a internet.';
+            return;
+        }
+        botonIniciar.disabled = true;
+        estado.className = 'alert alert-info';
+        estado.textContent = 'Solicitando acceso a la cámara...';
+
+        try {
+            lector = new Html5Qrcode('lectorQr');
+            const camaras = await Html5Qrcode.getCameras();
+            if (!camaras || camaras.length === 0) {
+                throw new Error('No se detectó ninguna cámara disponible.');
+            }
+            const trasera = camaras.find(c => /back|rear|environment|trasera/i.test(c.label));
+            const camara = trasera || camaras[camaras.length - 1];
+
+            await lector.start(
+                camara.id,
+                { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 },
+                async texto => {
+                    const token = extraerCodigo(texto).trim();
+                    if (!token) return;
+                    codigoLeido.value = token;
+                    estado.className = 'alert alert-success';
+                    estado.textContent = 'Código leído. Registrando asistencia...';
+                    await detenerCamara();
+                    formulario.submit();
+                },
+                () => { }
+            );
+            camaraActiva = true;
+            botonDetener.disabled = false;
+            estado.textContent = 'Cámara activa. Coloca el código QR frente a la cámara.';
+        } catch (error) {
+            botonIniciar.disabled = false;
+            estado.className = 'alert alert-danger';
+            estado.textContent = error.message || 'No fue posible abrir la cámara. Verifica los permisos del navegador.';
+        }
+    });
+
+    botonDetener.addEventListener('click', async () => {
+        await detenerCamara();
+        estado.className = 'alert alert-secondary';
+        estado.textContent = 'Cámara detenida.';
+    });
+</script>
+</body>
+</html>

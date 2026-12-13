@@ -1,0 +1,43 @@
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: eventoitch-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:?Configura MYSQL_PASSWORD en el archivo .env}
+      MYSQL_DATABASE: tspproyecto
+    ports:
+      - "3307:3306"
+    volumes:
+      - datos_mysql:/var/lib/mysql
+      - ./sql/tspproyecto.sql:/docker-entrypoint-initdb.d/01-tspproyecto.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  eventoitch:
+    build: .
+    mem_limit: 512m
+    container_name: eventoitch-app
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: "jdbc:mysql://mysql:3306/tspproyecto?createDatabaseIfNotExist=true&serverTimezone=UTC"
+      DB_USER_NAME: root
+      DB_PASSWORD: ${MYSQL_PASSWORD:?Configura MYSQL_PASSWORD en el archivo .env}
+      FILE_UPLOAD_DIR: /app/imagenes
+      SERVER_PORT: "8080"
+      EVENTOITCH_URL_BASE: ${EVENTOITCH_URL_BASE:-http://localhost:8080}
+    restart: always
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./imagenes:/app/imagenes
+
+volumes:
+  datos_mysql:

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi perfil | EventoITCH</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/eventoitch.css}">
+</head>
+<body>
+<header th:replace="fragments/encabezado :: menu"></header>
+<main class="container py-4">
+  <h2 class="mb-3">Mi perfil</h2>
+  <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+  <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+  <div class="card shadow-sm"><div class="card-body">
+    <form th:action="@{/usuarios/mi-perfil/guardar}" method="post" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-md-4 text-center">
+          <img th:if="${usuario.fotografia != null and !usuario.fotografia.isBlank()}" th:src="@{/imagenes/{foto}(foto=${usuario.fotografia})}" class="rounded-circle mb-3" style="width:150px;height:150px;object-fit:cover" alt="Foto de perfil">
+          <div th:unless="${usuario.fotografia != null and !usuario.fotografia.isBlank()}" class="rounded-circle bg-secondary text-white mx-auto mb-3 d-flex align-items-center justify-content-center" style="width:150px;height:150px;font-size:3rem">U</div>
+          <label class="form-label d-block">Foto de perfil</label>
+          <input class="form-control" type="file" name="fotografia" accept="image/jpeg,image/png,image/webp">
+          <small class="text-muted">JPG, PNG o WEBP.</small>
+        </div>
+        <div class="col-md-8"><div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Nombre</label><input class="form-control" name="nombre" required maxlength="120" th:value="${usuario.nombre}"></div>
+          <div class="col-md-6"><label class="form-label">Apellidos</label><input class="form-control" name="apellidos" required maxlength="150" th:value="${usuario.apellidos}"></div>
+          <div class="col-md-6"><label class="form-label">Correo electrónico</label><input class="form-control" type="email" name="email" required maxlength="150" th:value="${usuario.email}"></div>
+          <div class="col-md-6"><label class="form-label">Teléfono</label><input class="form-control" name="telefono" maxlength="20" th:value="${usuario.telefono}"></div>
+          <div class="col-md-6"><label class="form-label">Número de control / RFC</label><input class="form-control" name="numeroControlRFC" maxlength="30" th:value="${usuario.numeroControlRFC}"></div>
+          <div class="col-md-6"><label class="form-label">Nombre de usuario</label><input class="form-control" th:value="${usuario.username}" readonly></div>
+          <div class="col-md-6"><label class="form-label">Rol</label><input class="form-control" th:value="${usuario.tipoUsuario}" readonly><small class="text-muted">El rol no se puede editar desde el perfil.</small></div>
+        </div></div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-4"><a th:href="@{/}" class="btn btn-outline-secondary">Cancelar</a><button class="btn btn-primary" type="submit">Guardar cambios</button></div>
+    </form>
+  </div></div>
+</main>
+<footer th:replace="fragments/encabezado :: piepagina"></footer>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EventoITCH | Inicio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/eventoitch.css}">
+</head>
+<body>
+<div th:replace="~{fragments/encabezado :: menu}"></div>
+
+<main class="container page-shell">
+    <section class="mb-4">
+        <div class="p-4 p-md-5 rounded-4 text-white" style="background:linear-gradient(115deg,#17365d,#24558a);">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <p class="text-uppercase small fw-semibold mb-2" style="letter-spacing:1.5px;color:#a8e7e3;">Instituto Tecnológico de Chilpancingo</p>
+                    <h1 class="display-6 fw-bold mb-3">Plataforma de gestión de eventos</h1>
+                    <p class="mb-0 text-white-50">Administra eventos institucionales, categorías, espacios y horarios desde un solo lugar.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a th:href="@{/evento/creareventos}"
+   sec:authorize="hasAnyAuthority('ORGANIZADOR','ADMINISTRADOR')"
+   class="btn btn-light btn-lg fw-semibold">
+    Registrar evento
+</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div th:if="${msg != null}" class="alert alert-success" th:text="${msg}"></div>
+    <div th:if="${error != null}" class="alert alert-danger" th:text="${error}"></div>
+
+    <section class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card h-100"><div class="card-body">
+                <div class="text-muted small">Eventos activos</div><div class="stat-number" th:text="${totalEventos}">0</div>
+                <a th:href="@{/evento/listarevento}" class="small text-decoration-none">Consultar eventos</a>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card h-100"><div class="card-body">
+                <div class="text-muted small">Categorías</div><div class="stat-number" th:text="${totalCategorias}">0</div>
+                <a th:href="@{/categoria/listacategoria}" class="small text-decoration-none">Consultar categorías</a>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card h-100"><div class="card-body">
+                <div class="text-muted small">Espacios</div><div class="stat-number" th:text="${totalEspacios}">0</div>
+                <a th:href="@{/espacio/listarespacio}" class="small text-decoration-none">Consultar espacios</a>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card h-100"><div class="card-body">
+                <div class="text-muted small">Registros de agenda</div><div class="stat-number" th:text="${totalAgenda}">0</div>
+                <a th:href="@{/agenda/listaragenda}" class="small text-decoration-none">Consultar agenda</a>
+            </div></div>
+        </div>
+    </section>
+
+    <section class="home-events-section mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <div>
+                <p class="text-uppercase small fw-semibold mb-1 home-events-kicker">Próximas actividades</p>
+                <h2 class="h3 page-title mb-1">Eventos disponibles</h2>
+                <p class="page-subtitle mb-0">Consulta las actividades que ya cuentan con fecha y horario programados.</p>
+            </div>
+            <a th:href="@{/evento/listarevento}" class="btn btn-outline-primary btn-sm"
+               th:text="${esOrganizador} ? 'Ver todos los eventos' : 'Ver eventos programados'">
+                Ver eventos programados
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(eventosProximos)}" class="empty-state">
+            Por el momento no hay eventos con fechas programadas.
+        </div>
+
+        <div class="row g-3" th:unless="${#lists.isEmpty(eventosProximos)}">
+            <div class="col-md-6 col-xl-4" th:each="evento : ${eventosProximos}">
+                <article class="card home-event-card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <span class="home-event-category" th:text="${evento.categoria != null ? evento.categoria.nombre : 'Evento institucional'}">Evento</span>
+                            <span class="badge text-bg-success">Programado</span>
+                        </div>
+                        <h3 class="h5 fw-bold mb-2" th:text="${evento.titulo}">Nombre del evento</h3>
+                        <p class="text-muted small mb-3" th:text="${evento.descripcion != null and !evento.descripcion.isBlank() ? evento.descripcion : 'Actividad institucional del ITCH.'}">Descripción</p>
+                        <div class="home-event-details small">
+                            <div><span class="fw-semibold">Lugar:</span> <span th:text="${evento.espacio != null ? evento.espacio.nombre : 'Por definir'}"></span></div>
+                            <div><span class="fw-semibold">Organiza:</span> <span th:text="${evento.organizador}"></span></div>
+                            <div class="mt-1">
+                                <span class="fw-semibold">Fechas:</span>
+                                <div th:each="agenda : ${agendasEventosInicio[evento.idEvento]}" class="mt-1">
+                                    <span th:text="${#temporals.format(agenda.fechaInicio, 'dd/MM/yyyy')}"></span>
+                                    <span th:if="${agenda.fechaFin != null and agenda.fechaFin != agenda.fechaInicio}"
+                                          th:text="${' al ' + #temporals.format(agenda.fechaFin, 'dd/MM/yyyy')}"></span>
+                                    <span class="text-muted" th:text="${' · ' + #temporals.format(agenda.horaInicio, 'HH:mm') + ' - ' + #temporals.format(agenda.horaFin, 'HH:mm')}"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <a th:href="@{/evento/detalle/{id}(id=${evento.idEvento})}" class="btn btn-primary btn-sm mt-3 align-self-start">Ver detalles</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-3">
+        <div class="col-md-6 col-lg-3">
+            <div class="card panel-card h-100"><div class="card-body">
+                <h2 class="h5 page-title">Eventos</h2><p class="text-muted">Registra y administra las actividades institucionales.</p>
+                <a th:href="@{/evento/listarevento}" class="btn btn-outline-primary btn-sm">Abrir módulo</a>
+            </div></div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card panel-card h-100"><div class="card-body">
+                <h2 class="h5 page-title">Categorías</h2><p class="text-muted">Clasifica los eventos por su tipo de actividad.</p>
+                <a th:href="@{/categoria/listacategoria}" class="btn btn-outline-primary btn-sm">Abrir módulo</a>
+            </div></div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card panel-card h-100"><div class="card-body">
+                <h2 class="h5 page-title">Espacios</h2><p class="text-muted">Administra los recintos e instalaciones del instituto.</p>
+                <a th:href="@{/espacio/listarespacio}" class="btn btn-outline-primary btn-sm">Abrir módulo</a>
+            </div></div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card panel-card h-100"><div class="card-body">
+                <h2 class="h5 page-title">Agenda</h2><p class="text-muted">Organiza fechas, horarios y espacios reservados.</p>
+                <a th:href="@{/agenda/listaragenda}" class="btn btn-outline-primary btn-sm">Abrir módulo</a>
+            </div></div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/encabezado :: piepagina}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalle de categoría | EventoITCH</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/eventoitch.css}">
+</head>
+<body>
+<div th:replace="~{fragments/encabezado :: menu}"></div>
+<main class="container page-shell" style="max-width:850px;">
+    <div class="mb-4"><h1 class="h2 page-title mb-1">Detalle de categoría</h1><p class="page-subtitle mb-0">Información registrada en el catálogo.</p></div>
+    <section class="card detail-card"><div class="card-body">
+        <div class="row g-4">
+            <div class="col-sm-6"><div class="detail-label">ID</div><div class="detail-value" th:text="${categoria.idCategoria}"></div></div>
+            <div class="col-sm-6"><div class="detail-label">Nombre</div><div class="detail-value" th:text="${categoria.nombre}"></div></div>
+            <div class="col-12"><div class="detail-label">Descripción</div><div class="detail-value" th:text="${categoria.descripcion}"></div></div>
+            <div class="col-sm-6"><div class="detail-label">Color identificador</div><div class="detail-value"><span class="color-dot" 
+            th:style="|background-color: ${categoria.colorIdentificador ?: '#0d6efd'}|"></span> <span th:text="${categoria.colorIdentificador}"></span></div></div>
+            <div class="col-sm-6"><div class="detail-label">Estado</div><span class="badge" 
+            th:classappend="${categoria.estado == 1} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${categoria.estado == 1 ? 'ACTIVA' : 'INACTIVA'}"></span></div>
+        </div>
+        <div class="mt-4 d-flex gap-2"><a th:href="@{/categoria/editar/{id}(id=${categoria.idCategoria})}" class="btn btn-warning">Editar</a><a 
+        th:href="@{/categoria/listacategoria}" class="btn btn-outline-secondary">Regresar</a></div>
+    </div></section>
+</main>
+<div th:replace="~{fragments/encabezado :: piepagina}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

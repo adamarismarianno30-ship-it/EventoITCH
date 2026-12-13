@@ -1,0 +1,15 @@
+-- ARCHIVO DE REFERENCIA: no ejecutar este archivo.
+--
+-- Instalación desde cero (crea todo el esquema y cuentas demo):
+--   sql/tspproyecto.sql
+--
+-- Actualización de una base existente que aún no tiene los cambios del tercer avance:
+--   sql/migracion_tercer_avance_actualizada.sql
+--
+-- Si ya ejecutaste el basededatos.txt anterior, ejecuta solamente:
+--   sql/solo_agregar_token_qr_si_ya_corriste_tercer_avance.sql
+-- y después, si requieres cuentas demo:
+--   sql/cuentas_prueba_existente.sql
+--
+-- Realiza un respaldo antes de cualquier migración. No ejecutes el esquema completo
+-- sobre una base que ya contiene información.

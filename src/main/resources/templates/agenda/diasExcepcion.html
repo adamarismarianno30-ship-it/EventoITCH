@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Días extraordinarios | EventoITCH</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/eventoitch.css}">
+</head>
+<body>
+<div th:replace="~{fragments/encabezado :: menu}"></div>
+<main class="container page-shell">
+    <h1 class="h2 page-title mb-3">Días extraordinarios</h1>
+    <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <section class="card panel-card mb-4"><div class="card-body">
+        <form th:action="@{/agenda/excepciones/guardar}" method="post" class="row g-2">
+            <div class="col-md-8"><label for="fecha" class="form-label">Fecha de sábado o domingo que se permitirá agendar</label><input type="date" id="fecha" name="fecha" class="form-control" required></div>
+            <div class="col-md-4 d-flex align-items-end"><button class="btn btn-primary w-100">Habilitar fecha</button></div>
+        </form>
+    </div></section>
+    <section class="card panel-card"><div class="card-body table-responsive">
+        <table class="table table-hover"><thead><tr><th>Fecha</th><th>Estado</th><th>Registró</th><th></th></tr></thead>
+            <tbody><tr th:each="d : ${listaExcepciones}"><td th:text="${d.fecha}"></td><td th:text="${d.habilitado ? 'HABILITADA' : 'DESHABILITADA'}"></td><td th:text="${d.usuarioCreador == null ? '—' : d.usuarioCreador.nombre}"></td>
+                <td><form th:if="${d.habilitado}" th:action="@{/agenda/excepciones/deshabilitar}" method="post"><input type="hidden" name="id" th:value="${d.idDiaExcepcion}"><button class="btn btn-sm btn-outline-danger">Deshabilitar</button></form></td></tr></tbody>
+        </table>
+    </div></section>
+</main>
+<div th:replace="~{fragments/encabezado :: piepagina}"></div>
+</body></html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalle de evento | EventoITCH</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/eventoitch.css}">
+</head>
+<body>
+<div th:replace="~{fragments/encabezado :: menu}"></div>
+<main class="container page-shell" style="max-width:950px;">
+    <div class="mb-4"><h1 class="h2 page-title mb-1">Detalle del evento</h1><p class="page-subtitle mb-0">Información general del evento registrado.</p></div>
+    <section class="card detail-card"><div class="card-body">
+        <div class="row g-4">
+            <div class="col-sm-4"><div class="detail-label">ID</div><div class="detail-value" th:text="${evento.idEvento}"></div></div>
+            <div class="col-sm-8"><div class="detail-label">Título</div><div class="detail-value" th:text="${evento.titulo}"></div></div>
+            <div class="col-12"><div class="detail-label">Descripción</div><div class="detail-value" th:text="${evento.descripcion}"></div></div>
+            <div class="col-md-6"><div class="detail-label">Categoría</div><div class="detail-value" 
+            th:text="${evento.categoria != null ? evento.categoria.nombre : 'Sin categoría'}"></div></div>
+            <div class="col-md-6"><div class="detail-label">Espacio</div><div class="detail-value" 
+            th:text="${evento.espacio != null ? evento.espacio.nombre : 'Sin espacio'}"></div></div>
+            <div class="col-md-6"><div class="detail-label">Organizador</div><div class="detail-value" th:text="${evento.organizador}"></div></div>
+            <div class="col-md-6"><div class="detail-label">Cupo máximo</div><div class="detail-value" th:text="${evento.cupoMaximo}"></div></div>
+            <div class="col-md-6"><div class="detail-label">¿Al aire libre?</div><div class="detail-value" 
+            th:text="${evento.esAlAireLibre ? 'Sí' : 'No'}"></div></div>
+            <div class="col-md-6"><div class="detail-label">Estado</div><span class="badge text-bg-primary" th:text="${evento.estado}"></span></div>
+        </div>
+        <div class="mt-4 d-flex gap-2"><a sec:authorize="hasAnyAuthority('ORGANIZADOR','ADMINISTRADOR')" th:href="@{/evento/editar/{id}(id=${evento.idEvento})}" class="btn btn-warning">Editar</a><a 
+        th:href="@{/evento/listarevento}" class="btn btn-outline-secondary">Regresar</a></div>
+    </div></section>
+    <div class="mt-4" sec:authorize="hasAuthority('ESTUDIANTE')">
+        <a th:href="@{/inscripciones/nuevo(idEvento=${evento.idEvento})}" class="btn btn-primary">Inscribirme a este evento</a>
+    </div>
+<div class="mt-3"><a th:href="@{/clima/evento/{id}(id=${evento.idEvento})}" class="btn btn-outline-info">Consultar clima del evento</a></div>
+</main>
+<div th:replace="~{fragments/encabezado :: piepagina}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

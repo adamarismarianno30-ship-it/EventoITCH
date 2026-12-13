@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+
+<header th:fragment="menu" class="site-header">
+
+    <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+
+        <div class="container">
+
+            <a class="navbar-brand fw-bold" th:href="@{/}">
+                Evento<span>ITCH</span>
+            </a>
+
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menuPrincipal"
+                    aria-controls="menuPrincipal"
+                    aria-expanded="false"
+                    aria-label="Mostrar menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">Inicio</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/evento/listarevento}">Eventos</a>
+                    </li>
+					<a sec:authorize="hasAuthority('DOCENTE')"
+   th:href="@{/asistencia/alumnos}"
+   class="nav-link">
+    Consultar asistencias de alumnos
+</a>
+                    <!-- ADMINISTRACIÓN -->
+                    <li class="nav-item dropdown"
+                        sec:authorize="hasAnyAuthority('ORGANIZADOR','ADMINISTRADOR')">
+
+                        <a class="nav-link dropdown-toggle"
+                           href="#"
+                           role="button"
+                           data-bs-toggle="dropdown">
+                            Administración
+                        </a>
+
+                        <ul class="dropdown-menu">
+
+                            <li>
+                                <a class="dropdown-item" th:href="@{/evento/creareventos}">
+                                    Crear evento
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" th:href="@{/categoria/listacategoria}">
+                                    Categorías
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" th:href="@{/espacio/listarespacio}">
+                                    Espacios
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" th:href="@{/agenda/listaragenda}">
+                                    Agenda
+                                </a>
+                            </li>
+
+                            <li sec:authorize="hasAuthority('ADMINISTRADOR')">
+                                <a class="dropdown-item" th:href="@{/agenda/excepciones}">
+                                    Días extraordinarios
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" th:href="@{/inscripciones/lista}">
+                                    Inscripciones
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" th:href="@{/asistencia/lista}">
+                                    Asistencia
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" th:href="@{/codigoqr/lista}">
+                                    Códigos QR
+                                </a>
+                            </li>
+
+                            <li sec:authorize="hasAuthority('ADMINISTRADOR')">
+                                <a class="dropdown-item" th:href="@{/perfil/admin/solicitudes}">
+                                    Solicitudes de perfil
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" th:href="@{/reportes}">
+                                    Reportes
+                                </a>
+                            </li>
+
+                        </ul>
+                    </li>
+
+                    <!-- SOLICITUDES DEL INVITADO -->
+                    <li class="nav-item dropdown"
+                        sec:authorize="hasAuthority('INVITADO')">
+
+                        <a class="nav-link dropdown-toggle"
+                           href="#"
+                           role="button"
+                           data-bs-toggle="dropdown">
+                            Solicitudes
+                        </a>
+
+                        <ul class="dropdown-menu">
+
+                            <li>
+                                <a class="dropdown-item" th:href="@{/perfil/solicitar}">
+                                    Solicitar perfil
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" th:href="@{/perfil/mis-solicitudes}">
+                                    Mis solicitudes de perfil
+                                </a>
+                            </li>
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" th:href="@{/participacion/mis-solicitudes}">
+                                    Mis solicitudes de participación
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/inscripciones/mis-inscripciones}">
+                                    Mis inscripciones
+                                </a>
+                            </li>
+
+                        </ul>
+                    </li>
+
+                    <!-- DOCENTE -->
+                    <li class="nav-item"
+                        sec:authorize="hasAuthority('DOCENTE')">
+
+                        <a class="nav-link" th:href="@{/participacion/mis-solicitudes}">
+                            Mis solicitudes
+                        </a>
+                    </li>
+
+                    <!-- SOLICITUDES DE PARTICIPACIÓN -->
+                    <li class="nav-item"
+                        sec:authorize="hasAnyAuthority('ORGANIZADOR','ADMINISTRADOR')">
+
+                        <a class="nav-link" th:href="@{/participacion/lista}">
+                            Solicitudes de inscripción
+                        </a>
+                    </li>
+
+                    <!-- ESTUDIANTE -->
+                    <li class="nav-item"
+                        sec:authorize="hasAuthority('ESTUDIANTE')">
+
+                        <a class="nav-link" th:href="@{/inscripciones/nuevo}">
+                            Inscribirme
+                        </a>
+                    </li>
+
+                    <!-- MIS INSCRIPCIONES -->
+                    <li class="nav-item"
+                        sec:authorize="hasAnyAuthority('ESTUDIANTE','DOCENTE','INVITADO','ORGANIZADOR','ADMINISTRADOR')">
+
+                        <a class="nav-link" th:href="@{/inscripciones/mis-inscripciones}">
+                            Mis inscripciones
+                        </a>
+                    </li>
+
+                    <!-- ASISTENCIA -->
+                    <li class="nav-item"
+                        sec:authorize="hasAnyAuthority('ESTUDIANTE','DOCENTE','INVITADO','ORGANIZADOR','ADMINISTRADOR')">
+
+                        <a class="nav-link" th:href="@{/asistencia/mis-asistencias}">
+                            Mi asistencia
+                        </a>
+                    </li>
+
+                    <!-- CONSTANCIAS -->
+                    <li class="nav-item"
+                        sec:authorize="hasAnyAuthority('ESTUDIANTE','DOCENTE','INVITADO','ORGANIZADOR','ADMINISTRADOR')">
+
+                        <a class="nav-link" th:href="@{/constancias/mis-constancias}">
+                            Mis constancias
+                        </a>
+                    </li>
+
+                    <!-- NOTIFICACIONES -->
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/notificacion/lista}">
+                            Notificaciones
+                        </a>
+                    </li>
+
+                    <!-- USUARIOS Y ROLES -->
+                    <li class="nav-item"
+                        sec:authorize="hasAuthority('ADMINISTRADOR')">
+
+                        <a class="nav-link" th:href="@{/usuarios}">
+                            Usuarios y roles
+                        </a>
+                    </li>
+
+                    <!-- INICIAR SESIÓN -->
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" th:href="@{/login}">
+                            Iniciar sesión
+                        </a>
+                    </li>
+
+                    <!-- PERFIL, NOMBRE DE USUARIO, ROL Y FOTO -->
+                    <li class="nav-item dropdown d-flex align-items-center gap-2" sec:authorize="isAuthenticated()">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#"
+                           role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img th:if="${usuarioSesion != null and usuarioSesion.fotografia != null and !usuarioSesion.fotografia.isBlank()}"
+                                 th:src="@{/imagenes/{foto}(foto=${usuarioSesion.fotografia})}"
+                                 class="rounded-circle" width="32" height="32" style="object-fit:cover" alt="Foto de perfil">
+                            <span th:unless="${usuarioSesion != null and usuarioSesion.fotografia != null and !usuarioSesion.fotografia.isBlank()}"
+                                  class="rounded-circle bg-light text-dark d-inline-flex align-items-center justify-content-center"
+                                  style="width:32px;height:32px;font-weight:bold">U</span>
+                            <span class="small" th:text="${usuarioSesion != null ? usuarioSesion.username : #authentication.name}">usuario</span>
+                            <span class="badge bg-info text-dark" th:if="${usuarioSesion != null}" th:text="${usuarioSesion.tipoUsuario}">ROL</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" th:href="@{/usuarios/mi-perfil}">Mi perfil</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><form th:action="@{/logout}" method="post" class="px-3">
+                                <button type="submit" class="btn btn-sm btn-outline-danger w-100">Cerrar sesión</button>
+                            </form></li>
+                        </ul>
+                    </li>
+
+                </ul>
+
+            </div>
+        </div>
+    </nav>
+
+</header>
+
+<footer th:fragment="piepagina" class="site-footer mt-5">
+
+    <div class="container py-4 text-center">
+
+        <p class="mb-1 fw-semibold">
+            Alexa Adamaris Soriano Mariano
+        </p>
+
+        <p class="mb-1">
+            Semestre Agosto-Diciembre 2026
+        </p>
+
+        <small>
+            Instituto Tecnológico de Chilpancingo
+        </small>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

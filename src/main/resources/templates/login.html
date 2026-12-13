@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión | EventoITCH</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/eventoitch.css}">
+</head>
+<body>
+<div th:replace="~{fragments/encabezado :: menu}"></div>
+<main class="container page-shell" style="max-width: 520px;">
+    <section class="card panel-card mt-5">
+        <div class="card-body p-4 p-md-5">
+            <h1 class="h2 page-title mb-2">EventoITCH</h1>
+            <div th:if="${registroExitoso}"
+     class="alert alert-success"
+     th:text="${registroExitoso}">
+</div>
+            <div th:if="${param.error}" class="alert alert-danger">Usuario o contraseña incorrectos, o cuenta inactiva.</div>
+            <div th:if="${param.logout}" class="alert alert-success">Tu sesión se cerró correctamente.</div>
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Usuario</label>
+                    <input type="text" id="username" name="username" class="form-control" autocomplete="username" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Iniciar sesión</button>
+                <div class="text-center mt-3">
+    <p class="mb-1">¿No tienes una cuenta?</p>
+    <a th:href="@{/registro}" class="btn btn-outline-primary w-100">
+        Registrarse
+    </a>
+</div>
+            </form>
+            <a th:href="@{/}" class="btn btn-link w-100 mt-2">Volver a eventos públicos</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

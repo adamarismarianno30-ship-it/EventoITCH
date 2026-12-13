@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="es">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Categorías | EventoITCH</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/eventoitch.css}">
+</head>
+<body>
+<div th:replace="~{fragments/encabezado :: menu}"></div>
+<main class="container page-shell">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div><h1 class="h2 page-title mb-1">Categorías</h1><p class="page-subtitle mb-0">Clasificación de los eventos institucionales.</p></div>
+        <a th:href="@{/categoria/nuevacategoria}"
+   sec:authorize="hasAnyAuthority('ORGANIZADOR','ADMINISTRADOR')"
+   class="btn btn-primary">+ Nueva categoría</a>
+    </div>
+    <div th:if="${msg != null}" class="alert alert-success" th:text="${msg}"></div>
+    <div th:if="${error != null}" class="alert alert-danger" th:text="${error}"></div>
+
+    <section class="card panel-card">
+        <div class="card-body">
+            <form th:action="@{/categoria/listacategoria}" method="get" class="row g-2 align-items-end mb-3">
+                <div class="col-md-8 col-lg-9">
+                    <label for="buscador" class="form-label">Buscar por ID o nombre</label>
+                    <input id="buscador" name="buscador" type="text" class="form-control"
+                           placeholder="Escribe un ID o nombre de categoría" th:value="${buscador}">
+                </div>
+                <div class="col-md-4 col-lg-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Buscar</button>
+                    <a th:href="@{/categoria/listacategoria}" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+
+            <div th:if="${#lists.isEmpty(listaCategoria)}" class="empty-state">No hay categorías que coincidan con la búsqueda.</div>
+            <div class="table-responsive" th:if="${!#lists.isEmpty(listaCategoria)}">
+                <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th>ID</th><th>Nombre</th><th>Descripción</th><th>Color</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+                    <tbody>
+                    <tr th:each="tmpCategoria : ${listaCategoria}">
+                        <td th:text="${tmpCategoria.idCategoria}"></td>
+                        <td class="fw-semibold" th:text="${tmpCategoria.nombre}"></td>
+                        <td th:text="${tmpCategoria.descripcion}"></td>
+                        <td><span class="color-dot" th:style="|background-color: ${tmpCategoria.colorIdentificador ?: '#0d6efd'}|"></span>
+                            <span class="small text-muted ms-1" th:text="${tmpCategoria.colorIdentificador}"></span></td>
+                        <td><span class="badge text-bg-success">Activa</span></td>
+                        <td class="text-end text-nowrap">
+    <a th:href="@{/categoria/detalle/{id}(id=${tmpCategoria.idCategoria})}"
+       class="btn btn-info btn-sm">Detalle</a>
+
+    <a th:href="@{/categoria/editar/{id}(id=${tmpCategoria.idCategoria})}"
+       sec:authorize="hasAnyAuthority('ORGANIZADOR','ADMINISTRADOR')"
+       class="btn btn-warning btn-sm">Editar</a>
+
+    <a th:href="@{/categoria/eliminar/{id}(id=${tmpCategoria.idCategoria})}"
+       sec:authorize="hasAnyAuthority('ORGANIZADOR','ADMINISTRADOR')"
+       class="btn btn-outline-danger btn-sm"
+       onclick="return confirm('La categoría se marcará como inactiva. ¿Deseas continuar?');">Eliminar</a>
+</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/encabezado :: piepagina}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

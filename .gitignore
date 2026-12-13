@@ -1,0 +1,15 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.sts4-cache/
+imagenes/*
+!imagenes/.gitkeep
+
+.env
+.env.*
+!.env.example
+/sql/cuentas_prueba_existente.sql

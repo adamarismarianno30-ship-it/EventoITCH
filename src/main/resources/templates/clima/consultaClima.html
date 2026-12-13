@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clima del evento | EventoITCH</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link rel="stylesheet" th:href="@{/css/eventoitch.css}"></head>
+<body><div th:replace="~{fragments/encabezado :: menu}"></div><main class="container page-shell">
+<a th:href="@{/evento/detalle/{id}(id=${evento.idEvento})}" class="btn btn-outline-secondary btn-sm mb-3">Volver al evento</a>
+<h1 class="h2 page-title mb-1">Pronóstico del evento</h1><p class="page-subtitle" th:text="${evento.titulo}"></p>
+<div th:if="${error}" class="alert alert-warning" th:text="${error}"></div>
+<div class="card panel-card" th:if="${clima != null}"><div class="card-body">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2"><div><h2 class="h4" th:text="${clima.condicionClimatica}"></h2><p class="text-muted mb-0" th:text="${clima.ciudad}"></p><p class="text-muted" th:text="${#temporals.format(clima.fechaPronostico, 'dd/MM/yyyy')}"></p></div><div class="display-5" th:text="${clima.temperatura == null ? '—' : clima.temperatura + ' °C'}"></div></div>
+<div class="row g-3 mt-2"><div class="col-md-4"><div class="border rounded p-3"><div class="text-muted small">Probabilidad de lluvia</div><strong th:text="${clima.probabilidadLluvia == null ? 'Sin dato' : clima.probabilidadLluvia + '%'}"></strong></div></div><div class="col-md-4"><div class="border rounded p-3"><div class="text-muted small">Velocidad máxima del viento</div><strong th:text="${clima.velocidadViento == null ? 'Sin dato' : clima.velocidadViento + ' km/h'}"></strong></div></div><div class="col-md-4"><div class="border rounded p-3"><div class="text-muted small">Evaluación</div><strong th:text="${clima.alertaRiesgo ? 'Evento en riesgo' : 'Sin alerta de riesgo'}"></strong></div></div></div>
+<div th:if="${clima.alertaRiesgo}" class="alert alert-warning mt-3 mb-0">Evento en riesgo por condiciones meteorológicas. La decisión de mantener, cambiar de ubicación, reprogramar o cancelar corresponde al organizador.</div>
+<p class="small text-muted mt-3 mb-0">Pronóstico consultado mediante Open-Meteo. Es una referencia y puede cambiar conforme se actualizan los modelos.</p>
+</div></div>
+<form th:action="@{/clima/evento/{id}(id=${evento.idEvento})}" method="get" class="card panel-card mt-3"><div class="card-body d-flex flex-wrap align-items-end gap-3"><div><label for="fecha" class="form-label">Consultar otra fecha</label><input type="date" id="fecha" name="fecha" class="form-control" th:value="${fechaSeleccionada}" th:min="${hoy}" th:max="${hoy.plusDays(16)}"></div><button class="btn btn-primary">Consultar</button></div></form>
+</main><div th:replace="~{fragments/encabezado :: piepagina}"></div></body></html>
